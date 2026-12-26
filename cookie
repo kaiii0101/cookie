@@ -108,7 +108,6 @@ do
     })
     Corner(Card, 8); Stroke(Card, C.BD, 1)
 
-    -- Vector crosshair icon inside card header
     local IconRoot = New("Frame", { Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(16, 13), BackgroundTransparency = 1, Parent = Card })
     local icRing = New("Frame", { Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(3, 3), BackgroundTransparency = 1, Parent = IconRoot })
     Corner(icRing, 6); Stroke(icRing, C.ACC, 1.6)
@@ -255,7 +254,6 @@ local bitLib = bit32 or bit
 local bxor = bitLib.bxor
 local schar, sbyte = string.char, string.byte
 
-        
 local RCON = {1,2,4,8,16,32,64,128,27,54}
 
 local function expandKey(kb)
@@ -452,6 +450,13 @@ end
         pcall(function() if type(writefile) == "function" then writefile(KeyFile, key) end end)
 
         local sessionToken = tostring(res.token or "")
+        local expiresAtNum = tonumber(res.expiresAt)
+        local serverNow = tonumber(res.serverTime) or os.time()
+        if expiresAtNum then
+            shared.__CookieLicense = { expiresAt = os.time() + math.max(0, expiresAtNum - serverNow), lifetime = false }
+        else
+            shared.__CookieLicense = { lifetime = true }
+        end
         task.wait(0.25)
         destroyLoader()
 
@@ -486,4 +491,14 @@ end
 
     RedeemBtn.MouseButton1Click:Connect(function() RunLoader() end)
     KeyBox.FocusLost:Connect(function(enterPressed) if enterPressed then RunLoader() end end)
+
+    if savedKey ~= "" then
+        Win.Visible = false
+        task.spawn(function()
+            RunLoader(savedKey)
+            if not closed and Win and Win.Parent then
+                Win.Visible = true
+            end
+        end)
+    end
 end
